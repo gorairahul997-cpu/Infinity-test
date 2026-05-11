@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your practice session results — Infinity Practice" />
+  <title>Results | Infinity Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/results.css" />
+  <!-- MathJax for reviewing mathematical questions -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="results-page">
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ── Results Header ─────────────────────────────────────────────────── -->
+<header class="results-header">
+  <a href="index.html" class="back-btn">← Home</a>
+  <h1 class="results-title">Session Results</h1>
+  <div class="results-meta" id="results-meta"></div>
+</header>
+
+<main class="results-main">
+
+  <!-- ── Score Hero ───────────────────────────────────────────────────── -->
+  <section class="score-hero glass-card">
+    <div class="score-ring-wrap">
+      <svg viewBox="0 0 160 160" class="score-ring-svg">
+        <circle cx="80" cy="80" r="68" class="sr-bg"/>
+        <circle cx="80" cy="80" r="68" class="sr-fill" id="sr-fill"/>
+      </svg>
+      <div class="sr-inner">
+        <span class="sr-pct" id="sr-pct">0%</span>
+        <span class="sr-label">Accuracy</span>
+      </div>
+    </div>
+    <div class="score-details">
+      <h2 class="score-grade" id="score-grade">–</h2>
+      <p class="score-msg" id="score-msg">Loading results...</p>
+      <div class="score-chips">
+        <div class="chip chip-green"><span id="r-correct">0</span> Correct</div>
+        <div class="chip chip-red"><span id="r-wrong">0</span> Wrong</div>
+        <div class="chip chip-gray"><span id="r-skipped">0</span> Skipped</div>
+        <div class="chip chip-orange">🔥 <span id="r-streak">0</span> Best Streak</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Topic Performance ────────────────────────────────────────────── -->
+  <section class="topic-section glass-card">
+    <h2 class="section-heading">📊 Topic-wise Performance</h2>
+    <div class="topic-bars" id="topic-bars"></div>
+  </section>
+
+  <!-- ── Question Review ───────────────────────────────────────────────── -->
+  <section class="review-section glass-card">
+    <h2 class="section-heading">🔍 Question Review</h2>
+    <div class="review-filters">
+      <button class="rf-btn active" data-filter="all" onclick="filterReview(this)">All</button>
+      <button class="rf-btn" data-filter="correct" onclick="filterReview(this)">✅ Correct</button>
+      <button class="rf-btn" data-filter="wrong" onclick="filterReview(this)">❌ Wrong</button>
+      <button class="rf-btn" data-filter="skipped" onclick="filterReview(this)">⏭ Skipped</button>
+    </div>
+    <div class="review-list" id="review-list"></div>
+  </section>
+
+  <!-- ── CTA ──────────────────────────────────────────────────────────── -->
+  <section class="cta-section">
+    <button class="cta-btn primary" onclick="practiceAgain()">🔄 Practice Again (Same Settings)</button>
+    <a href="index.html" class="cta-btn secondary">⚙️ Change Settings</a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Infinity Practice · AI-Powered Exam Prep · Class 9–12</p>
+</footer>
+
+<script src="js/results.js"></script>
+</body>
+</html>

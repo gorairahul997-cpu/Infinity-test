@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Infinity Practice — Live AI-powered question session" />
+  <title>Practice Session | Infinity Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- MathJax for professional equation rendering -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link rel="stylesheet" href="css/practice.css" />
+</head>
+<body class="practice-page">
+
+<!-- Background -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+<div class="p-bg-grid"></div>
+
+<!-- ══ TOP HEADER ════════════════════════════════════════════════════ -->
+<header class="p-header" id="p-header">
+
+  <!-- Left: Back + Session Info -->
+  <div class="p-header-left">
+    <a href="index.html" class="p-back-btn" title="Back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <div class="p-session-info">
+      <span class="p-subject" id="hdr-subject">Physics</span>
+      <span class="p-exam-badge" id="hdr-exam">GENERAL</span>
+    </div>
+  </div>
+
+  <!-- Center: Progress -->
+  <div class="p-header-center">
+    <div class="p-progress-wrap">
+      <div class="p-progress-track">
+        <div class="p-progress-fill" id="progress-fill"></div>
+        <div class="p-progress-dot" id="progress-dot"></div>
+      </div>
+      <span class="p-progress-text" id="progress-text">1 of 10</span>
+    </div>
+  </div>
+
+  <!-- Right: Stats -->
+  <div class="p-header-right">
+    <div class="p-stat-pill">
+      <span class="p-stat-icon">✓</span>
+      <span class="p-stat-val" id="hdr-score">0</span>
+      <span class="p-stat-label">pts</span>
+    </div>
+    <div class="p-stat-pill fire-pill" id="streak-display">
+      <span class="p-stat-icon">🔥</span>
+      <span class="p-stat-val" id="streak-count">0</span>
+    </div>
+    <div class="p-timer-pill" id="timer-wrap">
+      <svg class="timer-ring-svg" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+        <circle cx="18" cy="18" r="15" fill="none" stroke="var(--cyan)" stroke-width="2"
+                stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0"
+                id="timer-ring-circle" transform="rotate(-90 18 18)"/>
+      </svg>
+      <span class="p-timer-val" id="timer-val">--</span>
+    </div>
+  </div>
+
+</header>
+
+<!-- ══ MAIN SPLIT LAYOUT ════════════════════════════════════════════ -->
+<main class="p-main">
+  <div class="p-card">
+
+    <!-- Loading -->
+    <div class="p-loading" id="loading-card">
+      <div class="p-loader">
+        <div class="p-loader-ring"></div>
+        <div class="p-loader-core"></div>
+      </div>
+      <p class="p-loading-text">Generating question…</p>
+      <p class="p-loading-sub" id="loading-sub">NVIDIA NIM · AI Powered</p>
+    </div>
+
+    <!-- Error -->
+    <div class="p-error hidden" id="error-card">
+      <span class="p-error-icon">⚠️</span>
+      <h3 id="error-title">Something went wrong</h3>
+      <p id="error-msg">Check your API key and try again.</p>
+      <button class="p-retry-btn" onclick="loadNextQuestion()">🔄 Retry</button>
+    </div>
+
+  <!-- ── LEFT PANEL: Question ─────────────────────────────────────── -->
+  <section class="p-left" id="p-left">
+
+    <!-- Question Content (shown when question is ready) -->
+    <div class="p-question-pane hidden" id="question-pane">
+
+      <!-- Meta row -->
+      <div class="p-q-meta">
+        <span class="p-q-badge" id="q-type-badge">MCQ</span>
+        <span class="p-q-topic" id="q-topic">Topic</span>
+        <span class="p-q-diff" id="q-diff">Medium</span>
+        <span class="p-q-num" id="q-num-display">Q1</span>
+      </div>
+
+      <!-- Question Text -->
+      <div class="p-q-body">
+        <p class="p-q-text" id="q-text-main"></p>
+
+        <!-- Assertion block -->
+        <div class="p-assertion hidden" id="assertion-block">
+          <div class="p-assertion-a" id="assertion-stmt"></div>
+          <div class="p-assertion-divider">Reason</div>
+          <div class="p-assertion-r" id="reason-stmt"></div>
+        </div>
+
+        <!-- Given values -->
+        <div class="p-given hidden" id="given-block">
+          <span class="p-given-title">Given</span>
+          <ul class="p-given-list" id="given-list"></ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── RIGHT PANEL: Answers + Feedback ─────────────────────────── -->
+  <section class="p-right" id="p-right">
+
+    <!-- Answer area (hidden until question loaded) -->
+    <div class="p-answer-pane hidden" id="answer-pane">
+
+      <!-- MCQ Options -->
+      <div class="p-options" id="options-grid"></div>
+
+      <!-- Numerical input -->
+      <div class="p-num-wrap hidden" id="numerical-input-wrap">
+        <label class="p-input-label" for="num-answer">Enter your answer</label>
+        <div class="p-num-row">
+          <input type="text" id="num-answer" class="p-num-input"
+                 placeholder="Value with units…" autocomplete="off" />
+          <button class="p-submit-btn" id="submit-num-btn" onclick="submitNumerical()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Submit
+          </button>
+        </div>
+      </div>
+
+      <!-- Short Answer -->
+      <div class="p-short-wrap hidden" id="short-input-wrap">
+        <label class="p-input-label" for="short-answer">Write your answer</label>
+        <textarea id="short-answer" class="p-short-textarea" rows="3"
+                  placeholder="Type your answer here…"></textarea>
+        <button class="p-submit-btn wide" id="submit-short-btn" onclick="submitShort()">
+          Check My Answer
+        </button>
+      </div>
+
+      <!-- ── Feedback Panel ──────────────────────────────────────── -->
+      <div class="p-feedback hidden" id="feedback-panel">
+
+        <!-- Verdict bar -->
+        <div class="p-verdict" id="feedback-header">
+          <div class="p-verdict-icon" id="feedback-icon">✅</div>
+          <div class="p-verdict-text">
+            <span class="p-verdict-title" id="feedback-title">Correct!</span>
+            <span class="p-verdict-pts" id="feedback-points">+10 pts</span>
+          </div>
+        </div>
+
+        <!-- Feedback Tabs -->
+        <div class="p-feedback-tabs" id="feedback-tabs">
+          <button class="p-tab-btn active" id="tab-btn-solution" onclick="switchFeedbackTab('solution')">Solution</button>
+          <button class="p-tab-btn" id="tab-btn-analysis" onclick="switchFeedbackTab('analysis')">Detailed Analysis</button>
+        </div>
+
+        <!-- Tab Content: Solution -->
+        <div class="p-tab-content active" id="tab-solution">
+          <!-- Correct answer reveal -->
+          <div class="p-correct-reveal hidden" id="correct-ans-block">
+            <span class="p-reveal-label">Correct Answer</span>
+            <span class="p-reveal-val" id="correct-ans-text"></span>
+          </div>
+
+          <!-- Explanation -->
+          <div class="p-explanation" id="explanation-block">
+            <div class="p-exp-label">
+              <span class="p-exp-icon">💡</span>
+              Explanation
+            </div>
+            <p class="p-exp-text" id="exp-text"></p>
+          </div>
+        </div>
+
+        <!-- Tab Content: Detailed Analysis -->
+        <div class="p-tab-content" id="tab-analysis">
+          <!-- Solution steps -->
+          <div class="p-steps hidden" id="steps-block">
+            <div class="p-steps-title">Solution Steps</div>
+            <ol class="p-steps-list" id="steps-list"></ol>
+          </div>
+
+          <!-- Key points -->
+          <div class="p-keypoints hidden" id="keypoints-block">
+            <div class="p-kp-title">Key Points</div>
+            <ul class="p-kp-list" id="kp-list"></ul>
+          </div>
+
+          <!-- Deeper explain -->
+          <div class="p-deeper-wrap">
+            <button class="p-deeper-btn" id="deeper-btn" onclick="getDeeperExplanation()">
+              🔍 Explain More Deeply
+            </button>
+            <div class="p-deeper-result hidden" id="deeper-result">
+              <p id="deeper-text"></p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end feedback -->
+
+      <!-- ── Actions ─────────────────────────────────────────────── -->
+      <div class="p-actions">
+        <button class="p-skip-btn" id="skip-btn" onclick="skipQuestion()">
+          Skip
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="p-next-btn hidden" id="next-btn" onclick="nextQuestion()">
+          Next Question
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+    </div><!-- end answer-pane -->
+  </section>
+
+  </div><!-- end p-card -->
+</main>
+
+<!-- ══ SESSION COMPLETE MODAL ════════════════════════════════════════ -->
+<div class="p-modal-overlay hidden" id="session-done-overlay">
+  <div class="p-modal-box" id="session-done-modal">
+    <div class="p-modal-emoji" id="done-emoji">🎉</div>
+    <h2 class="p-modal-title">Session Complete!</h2>
+
+    <div class="p-score-ring">
+      <svg viewBox="0 0 120 120" class="ring-svg">
+        <circle cx="60" cy="60" r="50" class="ring-bg"/>
+        <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill-el"/>
+      </svg>
+      <div class="ring-inner">
+        <span class="ring-pct" id="ring-pct">--</span>
+        <span class="ring-label">Score</span>
+      </div>
+    </div>
+
+    <div class="p-final-stats">
+      <div class="p-fs-item correct-color"><span class="p-fs-num" id="fs-correct">0</span><span class="p-fs-label">Correct</span></div>
+      <div class="p-fs-item wrong-color"><span class="p-fs-num" id="fs-wrong">0</span><span class="p-fs-label">Wrong</span></div>
+      <div class="p-fs-item skip-color"><span class="p-fs-num" id="fs-skipped">0</span><span class="p-fs-label">Skipped</span></div>
+      <div class="p-fs-item streak-color"><span class="p-fs-num" id="fs-streak">0</span><span class="p-fs-label">Best Streak</span></div>
+    </div>
+
+    <div class="p-modal-actions">
+      <button class="p-modal-btn primary" onclick="goToResults()">📊 View Results</button>
+      <button class="p-modal-btn secondary" onclick="restartSession()">🔄 Practice Again</button>
+      <a href="index.html" class="p-modal-btn ghost">🏠 Home</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/practice.js"></script>
+</body>
+</html>
